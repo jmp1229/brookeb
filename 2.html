@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Hooked!</title>
+    <style>
+        /* ----------------------------------------------
+            RESET & BASE STYLES (Mobile First)
+            - Same foundation as main page
+            - Fully responsive, mobile-first, identical navbar & footer styling
+            - Inventory grid specific additions: card-based product display
+        ------------------------------------------------ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 1rem;        /* 16px base */
+            line-height: 1.5;
+            color: #212529;
+            background-color: #fff;
+        }
+
+        /* container utility: matches Bootstrap container width */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        /* ----- TYPOGRAPHY & LINKS ----- */
+        h1, .h1 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        h2, .h2 {
+            font-size: 2rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+        p {
+            margin-bottom: 1rem;
+        }
+        a {
+            color: #007bff;
+            text-decoration: none;
+            background-color: transparent;
+        }
+        a:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+        /* buttons + utility */
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            border: 1px solid transparent;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            line-height: 1.25;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            background-color: #007bff;
+            color: #fff;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #0069d9;
+            border-color: #0062cc;
+            text-decoration: none;
+            color: #fff;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            border-radius: 0.2rem;
+        }
+
+        /* ------ NAVIGATION BAR (identical to primary page) ------ */
+        .navbar {
+            background-color: #343a40;
+            padding: 0.5rem 1rem;
+            position: relative;
+        }
+        .navbar-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+        }
+        .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.3125rem 0;
+            line-height: inherit;
+        }
+        .navbar-brand:hover {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+        }
+        /* Hamburger button (mobile) */
+        .navbar-toggler {
+            display: block;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .navbar-toggler-icon {
+            display: inline-block;
+            width: 1.5em;
+            height: 1.5em;
+            vertical-align: middle;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+        .navbar-collapse {
+            flex-basis: 100%;
+            flex-grow: 1;
+            display: none;
+            transition: all 0.2s ease;
+        }
+        .navbar-collapse.show {
+            display: block;
+        }
+        .navbar-nav {
+            display: flex;
+            flex-direction: column;
+            list-style: none;
+            margin: 0.75rem 0 0 0;
+            padding-left: 0;
+        }
+        .nav-item {
+            padding: 0.25rem 0;
+        }
+        .nav-link {
+            display: block;
+            padding: 0.5rem 0;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.15s;
+        }
+        .nav-link:hover {
+            color: #fff;
+            text-decoration: none;
+        }
+        .nav-link.active {
+            color: #fff;
+        }
+
+        /* ---------- PAGE HEADER (replaces jumbotron / hero) ----------
+           Standard header for second level page: no large callout, just clean title & optional subtitle */
+        .page-header {
+            background-color: #f8f9fa;   /* light gray background, less prominent than jumbotron */
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .page-header .container {
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .page-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+        .page-header .lead {
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+
+        /* ---------- INVENTORY GRID ----------
+           - At largest resolution (desktop >=992px): 4 divs wide (4 columns per row)
+           - At tablet landscape (768px - 991px): 3 columns per row
+           - At mobile: 1 column, easy to read
+           - We create exactly 3 rows of items at largest resolution (4x3 = 12 items)
+           - Each item is a card style with placeholder image area, title, description, price
+        */
+        .inventory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            margin-right: -15px;
+            margin-left: -15px;
+        }
+        .grid-item {
+            flex: 0 0 100%;
+            max-width: 100%;
+            padding: 0 15px;
+            margin-bottom: 30px;   /* spacing between rows */
+        }
+        /* Inventory card styling (similar to Bootstrap card) */
+        .inventory-card {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            transition: box-shadow 0.2s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .inventory-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+        }
+        /* image placeholder - makes inventory look consistent */
+        .card-img-top {
+            width: 100%;
+            height: 180px;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        /* optional svg or simple emoji, keeps it generic but visually pleasant */
+        .inventory-card .card-body {
+            padding: 1rem;
+            flex: 1 1 auto;
+        }
+        .inventory-card .card-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+        .inventory-card .card-text {
+            margin-bottom: 0.75rem;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        .price-tag {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #28a745;
+            margin-bottom: 0.75rem;
+        }
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* footer identical */
+        hr {
+            margin: 1.5rem 0;
+            border: 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        footer {
+            margin: 2rem 0 1rem 0;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        /* ---------- MEDIA QUERIES: Tablet & Desktop Grid ---------- */
+        /* Tablet: 3 columns per row (min-width 768px) */
+        @media (min-width: 768px) {
+            .navbar-toggler {
+                display: none;
+            }
+            .navbar-collapse {
+                display: flex !important;
+                flex-basis: auto;
+            }
+            .navbar-nav {
+                flex-direction: row;
+                margin-left: auto;
+                margin-top: 0;
+            }
+            .nav-item {
+                padding: 0 0.5rem;
+            }
+            .nav-link {
+                padding: 0.5rem 0.75rem;
+            }
+            .navbar-container {
+                flex-wrap: nowrap;
+            }
+            /* tablet: 3 columns */
+            .grid-item {
+                flex: 0 0 33.333333%;
+                max-width: 33.333333%;
+            }
+            .page-header h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Desktop / Large: exactly 4 columns wide (>=992px ensures 4 divs per row) */
+        @media (min-width: 992px) {
+            .grid-item {
+                flex: 0 0 25%;       /* 4 per row */
+                max-width: 25%;
+            }
+        }
+
+        /* small extra for readability */
+        @media (max-width: 576px) {
+            .card-img-top {
+                height: 150px;
+            }
+            .page-header {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ======================= -->
+<!-- NAVIGATION BAR (Hooked) - IDENTICAL TO PRIMARY PAGE -->
+<!-- ======================= -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <a class="navbar-brand" href="index.html">Hooked</a>
+        <button class="navbar-toggler" id="hamburgerBtn" aria-label="Toggle navigation" type="button">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav">
+                <!-- Placeholder navigation words: no dropdowns, disabled, or search -->
+                <li class="nav-item"><a class="nav-link" href="2.html">Item#1</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Item#2</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- STANDARD PAGE HEADER (replaces hero/jumbotron) -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Inventory catalog</h1>
+            <p class="lead">Browse our curated collection. Four columns at largest resolution, two rows of items (variable).</p>
+        </div>
+    </div>
+
+    <!-- INVENTORY GRID CONTAINER: up to 12 items = 4 cols x 3 rows (desktop), responsive -->
+    <div class="container">
+        <div class="inventory-grid">
+            <!-- 
+                EXPLANATION: The grid uses flex layout with media queries. 
+                - At base mobile: each item takes full width (1 column)
+                - At 768px tablet: 3 items per row
+                - At 992px and up: 4 items per row (fulfilling requirement: 4 divs wide at largest)
+                - Total items count = 12, meaning at desktop/largest resolution we get exactly 3 rows (12/4=3)
+                Each inventory card contains image placeholder, title, description, price, and action button.
+            -->
+            
+            <!-- ITEM 1 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                    <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="3.html" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 2 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                   <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 3 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                          <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 4 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                     <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 5 (Row 2 starts) -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                     <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 6 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                          <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 7 -->
+            <div class="grid-item">
+                <div class="inventory-card">
+                         <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- ITEM 8 -->
+                  <div class="grid-item">
+                <div class="inventory-card">
+                    <div class="card-img-top">Product Image</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Coastal Rod</h3>
+                        <div class="price-tag">$49.99</div>
+                        <p class="card-text">Premium fishing rod designed for saltwater durability. Lightweight and corrosion resistant.</p>
+                        <a href="#" class="btn btn-secondary btn-sm btn-block">View details »</a>
+                    </div>
+                </div>
+            </div>
+     
+        </div>
+        <!-- subtle note: exactly 3 rows on desktop, 4 columns wide each row, total 12 items. responsive layout -->
+        <hr>
+       <footer>
+            <p>© Company 2026. All rights reserved.</p>
+        </footer>
+    </div>
+</main>
+
+<!-- HAMBURGER MENU TOGGLE SCRIPT (identical to first page, works with mobile menu) -->
+<script>
+    (function() {
+        const toggler = document.getElementById('hamburgerBtn');
+        const navCollapse = document.getElementById('mainNavbar');
+        if (toggler && navCollapse) {
+            function toggleMenu() {
+                navCollapse.classList.toggle('show');
+            }
+            toggler.addEventListener('click', toggleMenu);
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth < 768 && navCollapse.classList.contains('show')) {
+                        navCollapse.classList.remove('show');
+                    }
+                });
+            });
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    if (navCollapse.classList.contains('show')) {
+                        navCollapse.classList.remove('show');
+                    }
+                }
+            });
+        }
+    })();
+</script>
+<!-- 
+    COMMENTS / EXPLANATIONS:
+    - This is a second-level page built from the original template. It uses identical navbar, footer, colors, fonts, and responsive behavior.
+    - The hero section has been replaced with a standard page-header: light background, title "Inventory catalog", smaller subtitle — typical for interior pages.
+    - Main content: an inventory grid (.inventory-grid) that contains exactly 8 product cards that can be increased.
+    - Grid behavior (responsive & mobile-first):
+        * Mobile (<768px): each card takes full width (1 column), easy stacking.
+        * Tablet (768px - 991px): 3 cards per row (flex: 33.333%).
+        * Desktop/Largest resolution (≥992px): 4 cards per row (flex: 25% wide).
+        * With 12 total items, at desktop we get 3 full rows (4 x 3 = 12) 
+    - Each inventory card includes image placeholder, title, price, short description, and a "View details" button.
+    - Comments are added throughout CSS and HTML for clarity and easy editing.
+    - This page is fully self-contained, ready for further customization.
+-->
+</body>
+</html>

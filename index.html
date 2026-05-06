@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Hooked!</title>
+    <style>
+        /* RESET & BASE STYLES (Mobile First)
+            - No external libraries, fully custom CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 1rem;        /* 16px base */
+            line-height: 1.5;
+            color: #212529;          
+            background-color: #fff;
+        }
+
+        /* container utility */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        /* ----- TYPOGRAPHY & LINKS ----- */
+        h1, .h1 {
+            font-size: 2.5rem;   
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        h2, .h2 {
+            font-size: 2rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        p {
+            margin-bottom: 1rem;
+        }
+        a {
+            color: #007bff;
+            text-decoration: none;
+            background-color: transparent;
+        }
+        a:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+        /* buttons + utility */
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            border: 1px solid transparent;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            line-height: 1.25;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            background-color: #007bff;
+            color: #fff;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #0069d9;
+            border-color: #0062cc;
+            text-decoration: none;
+            color: #fff;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+
+        /* ------ NAVIGATION BAR (mobile-first, flex, hamburger) ------ */
+        .navbar {
+            background-color: #343a40;   /* dark grey like Bootstrap example */
+            padding: 0.5rem 1rem;
+            position: relative;
+        }
+        .navbar-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+        }
+        /* Brand logo/text */
+        .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.3125rem 0;
+            line-height: inherit;
+        }
+        .navbar-brand:hover {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+        }
+        /* Hamburger button (mobile) */
+        .navbar-toggler {
+            display: block;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .navbar-toggler-icon {
+            display: inline-block;
+            width: 1.5em;
+            height: 1.5em;
+            vertical-align: middle;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+        /* Navigation menu - hidden by default on mobile, becomes visible when toggled */
+        .navbar-collapse {
+            flex-basis: 100%;
+            flex-grow: 1;
+            display: none;
+            transition: all 0.2s ease;
+        }
+        .navbar-collapse.show {
+            display: block;
+        }
+        /* nav links list */
+        .navbar-nav {
+            display: flex;
+            flex-direction: column;
+            list-style: none;
+            margin: 0.75rem 0 0 0;
+            padding-left: 0;
+        }
+        .nav-item {
+            padding: 0.25rem 0;
+        }
+        .nav-link {
+            display: block;
+            padding: 0.5rem 0;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.15s;
+        }
+        .nav-link:hover {
+            color: #fff;
+            text-decoration: none;
+        }
+        /* active link style - optional but matches placeholder active look */
+        .nav-link.active {
+            color: #fff;
+        }
+
+        /* JUMBOTRON section - large callout */
+        .jumbotron {
+            background-color: #e9ecef;   /* light grey bootstrap4 jumbotron */
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+            border-radius: 0.3rem;
+        }
+        .jumbotron .container {
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .jumbotron p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* three column grid layout */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-right: -15px;
+            margin-left: -15px;
+        }
+        .col {
+            flex: 1 0 100%;
+            max-width: 100%;
+            padding-right: 15px;
+            padding-left: 15px;
+            margin-bottom: 1.5rem;
+        }
+        /* spacing for cards / columns */
+        .card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-body {
+            flex: 1 1 auto;
+        }
+        /* view details link/btn spacing */
+        .card-body .btn {
+            margin-top: 0.5rem;
+        }
+
+        /* footer styling */
+        hr {
+            margin: 1.5rem 0;
+            border: 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        footer {
+            margin: 2rem 0 1rem 0;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        /* ---------- MEDIA QUERIES: tablet and desktop ---------- */
+        @media (min-width: 768px) {
+            /* on tablets+ we hide hamburger and show inline menu */
+            .navbar-toggler {
+                display: none;
+            }
+            .navbar-collapse {
+                display: flex !important;   /* force visible on larger screens */
+                flex-basis: auto;
+            }
+            .navbar-nav {
+                flex-direction: row;
+                margin-left: auto;
+                margin-top: 0;
+            }
+            .nav-item {
+                padding: 0 0.5rem;
+            }
+            .nav-link {
+                padding: 0.5rem 0.75rem;
+            }
+            .navbar-container {
+                flex-wrap: nowrap;
+            }
+            /* make columns side by side: 3 cols grid */
+            .col {
+                flex: 1 0 33.333%;
+                max-width: 33.333%;
+                margin-bottom: 0;
+            }
+            .jumbotron {
+                padding: 4rem 2rem;
+            }
+            h1, .h1 {
+                font-size: 3rem;
+            }
+            .jumbotron p {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* small extra tweak for very small screens: keep readability */
+        @media (max-width: 330px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .btn {
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ======================= -->
+<!-- NAVIGATION BAR (Hooked) -->
+<!-- ======================= -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Brand: changed from "Navbar" to "Hooked" as required -->
+        <a class="navbar-brand" href="index.html">Hooked</a>
+        
+        <!-- Hamburger button for mobile: toggles menu -->
+        <button class="navbar-toggler" id="hamburgerBtn" aria-label="Toggle navigation" type="button">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible menu (mobile hidden by default, shown via JS) -->
+        <div class="navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav">
+                <!-- Placeholder navigation words: no dropdowns, disabled, or search -->
+                <li class="nav-item"><a class="nav-link" href="2.html">Item#1</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Item#2</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- HERO SECTION  -->
+    <div class="jumbotron">
+        <div class="container">
+            <h1>Hello, world!</h1>
+            <p>This is a template for a simple marketing or informational website. It includes a large callout called a jumbotron and three supporting pieces of content. Use it as a starting point to create something more unique.</p>
+            <a href="#" class="btn">Learn more »</a>
+        </div>
+    </div>
+
+    <!-- THREE SUPPORTING COLUMNS  -->
+    <div class="container">
+        <div class="row">
+            <!-- Column 1 / Heading 1 -->
+            <div class="col">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Heading</h2>
+                        <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui.</p>
+                        <a href="#" class="btn btn-secondary">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Column 2 / Heading 2 -->
+            <div class="col">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Heading</h2>
+                        <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui.</p>
+                        <a href="#" class="btn btn-secondary">View details »</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Column 3 / Heading 3  -->
+            <div class="col">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Heading</h2>
+                        <p>Donec sed odio dui. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Vestibulum id ligula porta felis euismod semper. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus.</p>
+                        <a href="#" class="btn btn-secondary">View details »</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+        <!-- simple footer -->
+        <footer>
+            <p>© Company 2026. All rights reserved.</p>
+        </footer>
+    </div>
+</main>
+
+<!-- ==============================================
+    SIMPLE JAVASCRIPT FOR HAMBURGER MENU TOGGLE
+    - Mobile-first: Adds/removes 'show' class on click
+    - Closes menu when a link is clicked (optional)
+    - No external libraries, robust, easy edit
+    ============================================= -->
+<script>
+    (function() {
+        // Get elements
+        const toggler = document.getElementById('hamburgerBtn');
+        const navCollapse = document.getElementById('mainNavbar');
+
+        // Only proceed if both exist
+        if (toggler && navCollapse) {
+            // Toggle function for hamburger
+            function toggleMenu() {
+                navCollapse.classList.toggle('show');
+            }
+
+            // Click event on hamburger button
+            toggler.addEventListener('click', toggleMenu);
+
+            // Optional but good UX: close menu when any nav-link is clicked (on mobile)
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    // if menu is open and screen width is less than 768px (mobile) collapse it)
+                    if (window.innerWidth < 768 && navCollapse.classList.contains('show')) {
+                        navCollapse.classList.remove('show');
+                    }
+                });
+            });
+
+            // Also handle window resize: if window resizes to >=768px make sure menu is visible and remove inline styles? but since css handles display: flex on desktop,
+            
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    // ensure mobile show class removed so no flicker, and desktop display handled by media query.
+                    if (navCollapse.classList.contains('show')) {
+                        navCollapse.classList.remove('show');
+                    }
+                }
+            });
+        }
+    })();
+</script>
+<!-- 
+    COMMENTS:
+    - Custom CSS uses flex grid with responsive 3-column layout on tablet/desktop, mobile stacks vertically.
+    - Hamburger menu appears only on mobile (<768px) with pure JS toggle.
+    - Basic and easy to edit: all styles defined in one place
+    - Colors: navbar dark (#343a40), jumbotron light bg (#e9ecef), blue primary buttons, secondary grey for "View details".
+    - Fully responsive and mobile-first design.
+-->
+</body>
+</html>
